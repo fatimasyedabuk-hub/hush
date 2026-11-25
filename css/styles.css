@@ -1,0 +1,150 @@
+/* Hush: styles.
+   JavaScript sets these custom properties every frame:
+   --a      agitation, 0 (still) to 1 (frantic)
+   --bg     background colour, blended from calm to hot
+   --ink    text colour
+   --mx/--my  where the "lens" is centred (follows the pointer)
+   --lens   radius of the clear area; shrinks as attention scatters
+   --vig    how dark the edges get
+*/
+:root{
+  --a:0;
+  --bg:hsl(196 26% 91%);
+  --ink:hsl(200 40% 14%);
+  --mx:50vw; --my:50vh;
+  --lens:140vmax; --vig:0;
+  --font-copy:Georgia,"Times New Roman",serif;
+  --font-loud:"Arial Black","Helvetica Neue",Arial,sans-serif;
+  --font-ui:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);color:var(--ink);
+  overflow:hidden;overscroll-behavior:none;
+  touch-action:none;               /* touch drags become input, not scrolling */
+  -webkit-tap-highlight-color:transparent;
+  transition:color .5s ease;
+}
+.room{position:fixed;inset:0;overflow:hidden}
+
+/* ---------- message ---------- */
+.copy{
+  position:absolute;inset:0;z-index:2;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:0 max(24px,6vw) 150px;text-align:center;
+}
+#headline{
+  margin:0;max-width:16ch;
+  font:italic 400 clamp(2.3rem,7vw + .6rem,6rem)/1.05 var(--font-copy);
+  letter-spacing:-.01em;
+  transition:opacity .2s ease;
+}
+#subline{
+  margin:1.4rem 0 0;max-width:34ch;
+  font:400 clamp(1.05rem,1.6vw + .6rem,1.45rem)/1.5 var(--font-copy);
+  transition:opacity .2s ease;
+}
+.swap{opacity:0}
+
+/* the louder the room, the louder the type */
+body[data-state="stir"] #headline{font-style:normal}
+body[data-state="clutter"] #headline,
+body[data-state="overload"] #headline{
+  font-family:var(--font-loud);font-style:normal;font-weight:900;
+  text-transform:uppercase;letter-spacing:-.03em;line-height:.95;
+}
+body[data-state="clutter"] #subline,
+body[data-state="overload"] #subline{font-family:var(--font-ui);font-size:clamp(.9rem,1.2vw + .5rem,1.15rem);text-transform:uppercase;letter-spacing:.04em}
+body[data-state="overload"] #headline{
+  font-size:clamp(2.6rem,10vw,8rem);
+  text-shadow:3px 0 rgba(255,255,255,.55),-3px 0 rgba(0,0,0,.35);
+}
+
+/* clarity: words appear one at a time, only while you stay still */
+.w{opacity:0;transition:opacity .9s ease;display:inline}
+.w.on{opacity:1}
+
+/* ---------- breathing ring (calm states only) ---------- */
+.ring{
+  position:absolute;left:50%;top:46%;z-index:1;
+  width:min(62vmin,520px);aspect-ratio:1;border-radius:50%;
+  border:1px solid currentColor;opacity:0;transform:translate(-50%,-50%) scale(.9);
+  pointer-events:none;transition:opacity 1.2s ease;
+}
+body[data-state="arrive"] .ring,
+body[data-state="clarity"] .ring{opacity:.28;animation:breathe 7s ease-in-out infinite}
+@keyframes breathe{
+  0%,100%{transform:translate(-50%,-50%) scale(.86)}
+  50%{transform:translate(-50%,-50%) scale(1.04)}
+}
+
+/* ---------- clutter ---------- */
+.fragments{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.frag{
+  position:absolute;left:var(--x);top:var(--y);
+  transform:translate(-50%,-50%) rotate(var(--r)) scale(var(--s));
+  background:var(--bg-f);color:var(--fg-f);
+  font:900 .95rem/1 var(--font-loud);text-transform:uppercase;letter-spacing:.02em;
+  animation:pop .22s cubic-bezier(.2,1.6,.4,1);
+  transition:opacity .3s ease,transform .3s ease;
+  box-shadow:0 6px 18px rgba(0,0,0,.28);
+}
+.frag.leaving{opacity:0;transform:translate(-50%,-50%) rotate(var(--r)) scale(.4)}
+@keyframes pop{from{opacity:0;transform:translate(-50%,-50%) rotate(var(--r)) scale(.3)}}
+.frag.badge{min-width:2.4em;height:2.4em;padding:0 .6em;border-radius:999px;display:grid;place-items:center}
+.frag.chip{padding:.7em 1em;border-radius:6px;white-space:nowrap}
+.frag.toast{padding:.8em 1.1em;border-radius:12px;max-width:15em;text-transform:none;font-weight:700;line-height:1.25}
+.frag.toast b{display:block;text-transform:uppercase;font-weight:900;margin-bottom:.25em}
+.frag.strip{left:0;width:100%;transform:translateY(-50%) rotate(var(--r));padding:.55em 0;white-space:nowrap;overflow:hidden;font-size:.8rem;letter-spacing:.14em;border-radius:0}
+.frag.strip.leaving{transform:translateY(-50%) rotate(var(--r)) scaleY(.2)}
+
+/* ---------- tunnel vision ---------- */
+.lens{
+  position:absolute;inset:0;z-index:4;pointer-events:none;
+  background:radial-gradient(circle at var(--mx) var(--my),
+    rgba(8,6,20,0) 0,rgba(8,6,20,0) calc(var(--lens) * .45),rgba(8,6,20,var(--vig)) var(--lens));
+}
+
+/* ---------- pulse line ---------- */
+.pulse{position:absolute;left:0;bottom:64px;width:100%;height:110px;z-index:5;pointer-events:none;color:var(--ink)}
+
+/* ---------- HUD ---------- */
+.hud{
+  position:absolute;left:0;right:0;bottom:0;z-index:6;
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+  padding:14px max(18px,3vw) max(14px,env(safe-area-inset-bottom));
+  font:500 .8rem/1 var(--font-ui);letter-spacing:.04em;
+}
+.state-label{padding:8px 0}
+.sound{
+  min-height:44px;padding:0 18px;border-radius:999px;cursor:pointer;
+  border:1px solid currentColor;background:transparent;color:inherit;
+  font:inherit;letter-spacing:.04em;touch-action:manipulation;
+}
+.sound:hover{background:rgba(127,127,127,.16)}
+.sound[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.sound:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.nojs{padding:2rem;font-family:var(--font-copy)}
+
+/* ---------- small screens ---------- */
+@media (max-width:600px){
+  .copy{padding-bottom:150px}
+  .frag{font-size:.8rem}
+  .pulse{height:90px;bottom:70px}
+}
+@media (max-height:480px){
+  #headline{font-size:clamp(1.8rem,9vh,3rem)}
+  #subline{margin-top:.6rem}
+  .copy{padding-bottom:70px}
+}
+
+/* ---------- reduced motion: keep the states, drop the movement ---------- */
+@media (prefers-reduced-motion:reduce){
+  .ring{animation:none!important;transform:translate(-50%,-50%)}
+  .frag{animation:none;transition:opacity .2s ease}
+  .w{transition:none}
+  body[data-state="overload"] #headline{text-shadow:none}
+}

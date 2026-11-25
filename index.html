@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hush</title>
+<meta name="description" content="A room that responds to how you move. Move fast and it gets loud. Stay still and it goes quiet.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-state="arrive">
+
+<main id="room" class="room">
+
+  <!-- A slow breathing ring: only visible when the room is calm -->
+  <div class="ring" aria-hidden="true"></div>
+
+  <!-- The message. Its words change with the state of the room -->
+  <section class="copy" id="copy">
+    <h1 id="headline">Move. Or don't.</h1>
+    <p id="subline">This room listens to how you move.</p>
+  </section>
+
+  <!-- Notification-style clutter that appears when you rush (decorative) -->
+  <div id="fragments" class="fragments" aria-hidden="true"></div>
+
+  <!-- Tunnel vision: the edges close in as attention gets scattered -->
+  <div class="lens" aria-hidden="true"></div>
+
+  <!-- A line that is straight when you are calm and jagged when you are not -->
+  <canvas id="pulse" class="pulse" aria-hidden="true"></canvas>
+
+  <footer class="hud">
+    <span id="stateLabel" class="state-label">1 / 5 &middot; Arrive</span>
+    <button id="soundBtn" class="sound" type="button" aria-pressed="false">Sound: off</button>
+  </footer>
+
+  <p id="live" class="sr" aria-live="polite"></p>
+</main>
+
+<noscript><p class="nojs">Hush needs JavaScript. It is a room that listens to how you move.</p></noscript>
+
+<script src="js/audio.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
